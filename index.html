@@ -704,7 +704,7 @@ html.sigSeen #loader:not(.replaying){display:none}
       <article class="proj">
         <div class="projSplit flip">
           <div class="projVisual"><div class="browser" aria-hidden="true">
-          <div class="browserBar"><i></i><i></i><i></i><span class="url">restaurant-qr-ordering-five.vercel.app</span></div>
+          <div class="browserBar"><i></i><i></i><i></i><span class="url">restaurant — scan to order</span></div>
           <div class="browserBody">
             <div class="qrHead">
               <div class="qrCode"><svg viewBox="0 0 25 25" fill="#071112"><path d="M0 0h7v7H0zM18 0h7v7h-7zM0 18h7v7H0z"/><path fill="#eef4f3" d="M1 1h5v5H1zM19 1h5v5h-5zM1 19h5v5H1z"/><path d="M2 2h3v3H2zM20 2h3v3h-3zM2 20h3v3H2zM9 0h2v2H9zM13 0h2v3h-2zM9 4h3v2H9zM14 5h2v2h-2zM0 9h3v2H0zM5 9h2v3H5zM9 9h2v2H9zM13 8h2v3h-2zM17 9h3v2h-3zM22 8h3v3h-3zM9 13h3v2H9zM14 13h2v2h-2zM19 13h2v3h-2zM23 14h2v2h-2zM9 17h2v3H9zM13 18h3v2h-3zM18 18h2v2h-2zM22 19h3v2h-3zM9 22h3v3H9zM14 22h2v2h-2zM18 23h2v2h-2zM23 22h2v3h-2z"/></svg></div>
@@ -716,15 +716,15 @@ html.sigSeen #loader:not(.replaying){display:none}
           </div>
         </div></div>
           <div class="projText">
-            <div class="meta"><span class="kind">Full-Stack Web · Live</span><span>2026</span></div>
+            <div class="meta"><span class="kind">Full-Stack Web</span><span>2026</span></div>
             <h3>Restaurant QR Ordering System</h3>
-            <p class="desc">Scan the table's QR, pick from the menu, and the order lands in the kitchen with the table number — no waiter needed to take it.</p>
+            <p class="desc">A QR ordering system for restaurants — diners scan their table's QR, browse the menu with portion sizes, and the order lands in the kitchen with the table number.</p>
             <ul class="feats">
               <li><b>Signed table links</b> — customers can't change the table number in the URL</li>
               <li><b>Admin &amp; kitchen logins</b> — all-tables dashboard, separate kitchen queue, menu management</li>
               <li><b>Billing built in</b> — printable bill with a UPI payment QR</li>
             </ul>
-            <div class="tags"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">Neon</span><span class="tag">JavaScript</span><span class="tag">Vercel</span></div>
+            <div class="tags"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">JavaScript</span></div>
             <div class="projLinks"><a class="gh" href="https://restaurant-qr-ordering-five.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a><a class="gh" href="https://github.com/karthikdevadiga05/restaurant-qr-ordering" target="_blank" rel="noopener">View on GitHub →</a></div>
           </div>
         </div>
@@ -738,13 +738,13 @@ html.sigSeen #loader:not(.replaying){display:none}
           <div class="projText">
             <div class="meta"><span class="kind">Machine Learning · Web</span><span>2025</span></div>
             <h3>Malaria Detection</h3>
-            <p class="desc">A CNN trained to detect malaria. Integrated into a Flask web application for blood-smear image classification.</p>
+            <p class="desc">A CNN that classifies blood-smear images into three classes to help detect malaria, trained on 36,413 images and reaching 95.6% test accuracy. Integrated into a Flask web application for blood-smear image classification.</p>
             <ul class="feats">
-              <li><b>36,413 images</b>, three classes</li>
-              <li>Authentication, reports, and analytics</li>
+              <li><b>Image classification</b> — upload a blood-smear image and get its predicted class</li>
+              <li>Authentication, reports, and analytics for reviewing results</li>
             </ul>
             <div class="tags"><span class="tag">Python</span><span class="tag">TensorFlow</span><span class="tag">Flask</span><span class="tag">CNN</span></div>
-            <p class="note">The live link is a UI demo — live prediction is not enabled, as the trained model file is not in the public repo.</p>
+            <p class="note">The demo shows the interface — prediction isn't enabled there, as the trained model file isn't in the public repo.</p>
             <div class="projLinks"><a class="gh" href="https://malaria-detection-demo.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a><a class="gh" href="https://github.com/karthikdevadiga05/Malaria-Cell-Image-Classification-using-CNN" target="_blank" rel="noopener">View on GitHub →</a></div>
           </div>
           <div class="projVisual"><div class="metricPanel" aria-label="Model results">
@@ -775,12 +775,13 @@ html.sigSeen #loader:not(.replaying){display:none}
           <div class="projText">
             <div class="meta"><span class="kind">Full-Stack Web</span><span>2025</span></div>
             <h3>Library Management System</h3>
-            <p class="desc">One platform for many libraries. Readers search across all of them; each library runs its own shelves. Originally PHP/MySQL, ported to Node/PostgreSQL for live hosting.</p>
+            <p class="desc">A multi-library platform where readers search and borrow books across many libraries, while each library manages its own inventory and transactions.</p>
             <ul class="feats">
-              <li>GPS-based nearby library and book discovery</li>
-              <li>Role-based access for admins, libraries, and readers, with automated fines</li>
+              <li><b>Role-based access</b> — authentication for readers, libraries, and administrators</li>
+              <li><b>GPS book discovery</b> — find which nearby library has a book</li>
+              <li><b>Automated fines &amp; analytics</b> — overdue amounts calculated automatically, with reports for library operations</li>
             </ul>
-            <div class="tags"><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">Neon</span><span class="tag">REST APIs</span><span class="tag">Vercel</span></div>
+            <div class="tags"><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">REST APIs</span></div>
             <div class="projLinks"><a class="gh" href="https://library-management-system-green-xi.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a><a class="gh" href="https://github.com/karthikdevadiga05/library_management_system" target="_blank" rel="noopener">View on GitHub →</a></div>
           </div>
         </div>
@@ -800,7 +801,6 @@ html.sigSeen #loader:not(.replaying){display:none}
               <li>Scores, streaks, and history in SQLite</li>
             </ul>
             <div class="tags"><span class="tag">Java</span><span class="tag">Android SDK</span><span class="tag">SQLite</span><span class="tag">Canvas</span></div>
-            <div class="projLinks"><a class="gh" href="https://github.com/karthikdevadiga05/Hangman" target="_blank" rel="noopener">View on GitHub →</a></div>
           </div>
           <div class="projVisual"><div class="phoneStage">
           <div class="phone" aria-hidden="true"><div class="screen scrHorror">
