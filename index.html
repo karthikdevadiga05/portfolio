@@ -559,20 +559,25 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:r
    prefers-reduced-motion: that rule once cut the sign to a fraction
    of a second on Karthik's own device, and he asked for the full draw. */
 #loader{position:fixed;inset:0;z-index:100;background:#090909;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;user-select:none;animation:loaderOut .5s ease-in-out 12s forwards}
-/* The draw must not start on the CSS clock. This page is heavy — the
-   embedded resume alone is over two megabytes — so on a phone the
+/* The draw must not run on the CSS clock at all. This page is heavy —
+   the embedded resume alone is over two megabytes — so on a phone the
    browser is still downloading and parsing long after the loader
-   first paints, and a CSS animation keeps time through all of it:
-   "Karthik R" was already written before the first frame anyone
-   saw, and on a laptop "Ka" was gone. So nothing here animates
-   until the script under the loader adds .playing, which it does
-   only once the document has finished parsing and the blank
-   loader has actually painted. The 12s fade above is just a
-   safety net so the page can never stay covered if that script
-   somehow never runs; .playing restarts the fade on its own
-   keyframes name so the 3.65s is measured from the first stroke. */
-#loader.playing{animation:loaderOut2 .5s ease-in-out 3.65s forwards}
-@keyframes loaderOut2{to{opacity:0;visibility:hidden}}
+   first paints, and a CSS animation keeps wall-clock time through
+   all of it: "Karthik R" was already written before the first frame
+   anyone saw, and on a laptop "Ka" was gone. Waiting for the parse
+   to finish fixed the laptop, but the phone still sometimes showed
+   "Kar" appearing in one jump: right after the draw started, the
+   phone was busy decoding photos and swapping fonts behind the
+   loader, frames were dropped, and the CSS clock kept running
+   through the stall — so the next frame anyone saw already had
+   three letters down. The script under the loader therefore moves
+   the pen itself, one painted frame at a time, advancing it by at
+   most 34ms per frame however long the stall was; a busy phone now
+   makes the signing take a little longer, never skip. The 12s fade
+   above is just a safety net so the page can never stay covered if
+   that script somehow never runs — the script cancels it the moment
+   it takes over, and fades the loader itself once the pen is done. */
+#loader.fading{opacity:0;visibility:hidden;transition:opacity .5s ease-in-out,visibility 0s .5s}
 /* Same clock problem for the hero behind the loader: hold its
    entrance paused until the sign actually starts, or it rises
    unseen while the page is still loading. */
@@ -588,8 +593,9 @@ html.sigSeen #loader:not(.replaying){display:none}
    keeps a stroke invisible while it waits its turn, since a round
    line cap would otherwise leave a dot where the pen will land. */
 .sigInk{fill:none;stroke:#f2f2f0;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
-#loader.playing .sigInk{animation:sigDraw var(--d) linear var(--t) forwards}
-@keyframes sigDraw{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+/* No CSS animation on the strokes: --t is when a stroke starts and
+   --d how long the pen spends on it, and the loader script reads
+   both and sets stroke-dashoffset frame by frame (see above). */
 @media(max-width:700px){
   #loader{padding:16px}
   .sigDesk{display:none}
@@ -677,19 +683,32 @@ img{max-width:100%}
   </div>
 </div>
 <script>
-/* Start the signature only when it can be seen from the first letter.
+/* Start the signature only when it can be seen from the first letter,
+   and then move the pen only as fast as frames actually paint.
    This script sits right under the loader so it runs even if something
    later in the page fails, but it does not start the draw yet: the rest
    of the document (the embedded resume especially) is still parsing,
    and a draw started now would run unseen behind that work — exactly
    how "Karthik R" used to be already written on a phone. It waits for
    DOMContentLoaded, then two animation frames so the blank loader has
-   genuinely painted, then adds .playing and every stroke runs from
-   the beginning in front of the visitor. The 8s fallback only matters
-   if the document somehow never finishes; a timer cannot fire while
-   the parser is blocking the main thread, so even then the sign is
-   not skipped. A returning visitor this session never meets the
-   loader at all, and the footer's replay puts a fresh copy back. */
+   genuinely painted, then starts the pen from the first stroke.
+
+   The pen is driven from here, not by a CSS animation, because a CSS
+   animation runs on wall-clock time: on a phone the moments right
+   after the draw starts are exactly when photos decode and fonts
+   swap behind the loader, frames drop, and the next frame anyone
+   sees has "Kar" already down — sometimes, depending on cache and
+   load, which is why it came and went. Here the pen's clock only
+   advances inside requestAnimationFrame, and by at most 34ms (two
+   frames at 60Hz) however long the gap since the last painted frame
+   was. A stall can stretch the signing a little; it can never make
+   a letter jump or vanish. The same holds if the tab is hidden
+   mid-sign: no frames, no pen movement, it resumes where it left.
+   The 8s fallback only matters if the document somehow never
+   finishes; a timer cannot fire while the parser is blocking the
+   main thread, so even then the sign is not skipped. A returning
+   visitor this session never meets the loader at all, and the
+   footer's replay puts a fresh copy back through this same path. */
 (function(){
   "use strict";
   var loader=document.getElementById("loader");
@@ -697,14 +716,45 @@ img{max-width:100%}
   var loaderHTML=loader.outerHTML;
   function play(node){
     document.documentElement.style.overflow="hidden";
+    var strokes=[], els=node.querySelectorAll(".sigInk"), i;
+    for(i=0;i<els.length;i++){
+      strokes.push({el:els[i],
+        t:(parseFloat(els[i].style.getPropertyValue("--t"))||0)*1000,
+        d:(parseFloat(els[i].style.getPropertyValue("--d"))||0.1)*1000,
+        p:-1});
+    }
+    var drawn=0, last=null, done=false;
+    function finish(){
+      if(done) return; done=true;
+      node.classList.add("fading");
+      document.documentElement.style.overflow="";
+      setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },550);
+    }
+    function frame(now){
+      if(done) return;
+      if(last!==null) drawn+=Math.min(now-last,34);
+      last=now;
+      for(var j=0;j<strokes.length;j++){
+        var s=strokes[j], p=(drawn-s.t)/s.d;
+        p=p<0?0:p>1?1:p;
+        if(p!==s.p){
+          s.p=p;
+          s.el.style.opacity=p>0?"1":"0";
+          s.el.style.strokeDashoffset=String(1-p);
+        }
+      }
+      /* Last stroke ends at 3.33s; hold the finished sign a beat,
+         then fade into the hero at 3.65s of pen time. */
+      if(drawn>=3650){ finish(); return; }
+      requestAnimationFrame(frame);
+    }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      node.style.animation="none"; /* cancel the 12s safety fade */
       node.classList.add("playing");
       document.documentElement.classList.add("sigPlaying");
       try{ document.dispatchEvent(new CustomEvent("karthik-sig-start")); }catch(e){}
-      setTimeout(function(){
-        document.documentElement.style.overflow="";
-        setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },550);
-      },3650);
+      requestAnimationFrame(frame);
+      setTimeout(finish,12000); /* never leave the page covered */
     }); });
   }
   if(document.documentElement.classList.contains("sigSeen")){
@@ -1329,6 +1379,14 @@ document.querySelectorAll('.projStep').forEach(function(el){pio.observe(el)});
 
   function frame(now){
     raf=requestAnimationFrame(frame);
+    /* While the signature is being drawn the loader covers this
+       canvas completely, so painting 1,500 sprites behind it only
+       steals frames from the pen on a phone. Sit out until the
+       loader starts fading, then be already moving as it lifts. */
+    if(document.documentElement.classList.contains("sigPlaying")){
+      var ld=document.getElementById("loader");
+      if(ld && !ld.classList.contains("fading")){ last=now; return; }
+    }
     var dt=Math.min(0.1,Math.max(0.0001,(now-last)/1000)); last=now;
     var t=(now-start)/1000;
 
