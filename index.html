@@ -343,7 +343,7 @@ h2.title em{font-style:normal;color:var(--teal)}
 .js .projStep.visible .cline{transform:scaleX(1)}
 .projStep.visible .phone{animation:phoneFloat 5.5s ease-in-out 1.3s infinite}
 @keyframes phoneFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
-.phone{width:216px;border-radius:34px;border:1px solid rgba(255,255,255,.22);background:#0b0b0b;padding:9px;box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 0 0 2px #000;flex:none}
+.phone{width:min(216px,100%);border-radius:34px;border:1px solid rgba(255,255,255,.22);background:#0b0b0b;padding:9px;box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 0 0 2px #000;flex:none}
 .screen{border-radius:27px;overflow:hidden;min-height:408px;display:flex;flex-direction:column;position:relative}
 .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:64px;height:16px;border-radius:999px;background:#000;z-index:3}
 /* Last Word screen */
@@ -367,7 +367,7 @@ h2.title em{font-style:normal;color:var(--teal)}
    its stop action. No weekday schedules and no "any chat" keyword
    scan, because the app has neither — keywords only ever match inside
    notifications from the configured sender. */
-.phone.alarmPhone{width:254px}
+.phone.alarmPhone{width:min(254px,100%)}
 .scrAlarm{background:linear-gradient(180deg,#0a1a17,#061110 60%);color:#dff3ef;padding:38px 15px 15px}
 .scrAlarm .appT{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:-.01em}
 .scrAlarm .appS{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:#5f8a82;margin-top:4px}
@@ -558,7 +558,25 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:r
    one. Like the galaxy, this doesn't shorten itself for
    prefers-reduced-motion: that rule once cut the sign to a fraction
    of a second on Karthik's own device, and he asked for the full draw. */
-#loader{position:fixed;inset:0;z-index:100;background:#090909;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;user-select:none;animation:loaderOut .5s ease-in-out 3.65s forwards}
+#loader{position:fixed;inset:0;z-index:100;background:#090909;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;user-select:none;animation:loaderOut .5s ease-in-out 12s forwards}
+/* The draw must not start on the CSS clock. This page is heavy — the
+   embedded resume alone is over two megabytes — so on a phone the
+   browser is still downloading and parsing long after the loader
+   first paints, and a CSS animation keeps time through all of it:
+   "Karthik R" was already written before the first frame anyone
+   saw, and on a laptop "Ka" was gone. So nothing here animates
+   until the script under the loader adds .playing, which it does
+   only once the document has finished parsing and the blank
+   loader has actually painted. The 12s fade above is just a
+   safety net so the page can never stay covered if that script
+   somehow never runs; .playing restarts the fade on its own
+   keyframes name so the 3.65s is measured from the first stroke. */
+#loader.playing{animation:loaderOut2 .5s ease-in-out 3.65s forwards}
+@keyframes loaderOut2{to{opacity:0;visibility:hidden}}
+/* Same clock problem for the hero behind the loader: hold its
+   entrance paused until the sign actually starts, or it rises
+   unseen while the page is still loading. */
+html:not(.sigSeen):not(.sigPlaying) .heroAnim,html:not(.sigSeen):not(.sigPlaying) .navWrap{animation-play-state:paused}
 html.sigSeen #loader:not(.replaying){display:none}
 @keyframes loaderOut{to{opacity:0;visibility:hidden}}
 .sigSvg{display:block;width:min(84vw,1480px);height:auto;overflow:visible}
@@ -569,7 +587,8 @@ html.sigSeen #loader:not(.replaying){display:none}
    like handwriting because that's what it is. The base opacity
    keeps a stroke invisible while it waits its turn, since a round
    line cap would otherwise leave a dot where the pen will land. */
-.sigInk{fill:none;stroke:#f2f2f0;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:sigDraw var(--d) linear var(--t) forwards}
+.sigInk{fill:none;stroke:#f2f2f0;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#loader.playing .sigInk{animation:sigDraw var(--d) linear var(--t) forwards}
 @keyframes sigDraw{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @media(max-width:700px){
   #loader{padding:16px}
@@ -577,7 +596,30 @@ html.sigSeen #loader:not(.replaying){display:none}
   .sigMob{display:block;width:min(94vw,560px)}
   .sigInk{stroke-width:7}
 }
+
+/* ---------- Phones: images sit inside the page, evenly ----------
+   The two portraits carry an offset outline frame that sticks out
+   10px past the photo on a phone. Left at full width, the About
+   frame crowded the right edge while the Contact photo sat at a
+   fixed 320px against the left with dead space on its right, so
+   the two never lined up with each other or with the text. Now
+   photo-plus-frame spans exactly the text column on both, the
+   gutter matches the nav bar, and the email fits on one line
+   instead of breaking after ".co". */
+img{max-width:100%}
+@media(max-width:860px){.contactPhoto{justify-self:center}}
+@media(max-width:560px){.wrap{padding:0 20px}}
+@media(max-width:520px){
+  .aboutPhoto{width:calc(100% - 10px)}
+  .contactPhoto{width:calc(100% - 10px);max-width:340px;margin-left:10px;justify-self:start}
+  .bigMail{font-size:clamp(15px,4.6vw,20px);word-break:normal;overflow-wrap:anywhere}
+  .metricPanel{padding:28px 22px}
+  .browserBody{padding:18px}
+  .qrCode{width:76px;height:76px;padding:7px}
+  .qrHead{gap:14px}
+}
 </style>
+<noscript><style>#loader{display:none}html{--heroBase:.05s;--navDelay:0s}.heroAnim,.navWrap{animation-play-state:running!important}</style></noscript>
 </head>
 <body>
 <div id="loader" role="status" aria-label="Loading Karthik R Sherigara's portfolio">
@@ -634,6 +676,66 @@ html.sigSeen #loader:not(.replaying){display:none}
     </svg>
   </div>
 </div>
+<script>
+/* Start the signature only when it can be seen from the first letter.
+   This script sits right under the loader so it runs even if something
+   later in the page fails, but it does not start the draw yet: the rest
+   of the document (the embedded resume especially) is still parsing,
+   and a draw started now would run unseen behind that work — exactly
+   how "Karthik R" used to be already written on a phone. It waits for
+   DOMContentLoaded, then two animation frames so the blank loader has
+   genuinely painted, then adds .playing and every stroke runs from
+   the beginning in front of the visitor. The 8s fallback only matters
+   if the document somehow never finishes; a timer cannot fire while
+   the parser is blocking the main thread, so even then the sign is
+   not skipped. A returning visitor this session never meets the
+   loader at all, and the footer's replay puts a fresh copy back. */
+(function(){
+  "use strict";
+  var loader=document.getElementById("loader");
+  if(!loader) return;
+  var loaderHTML=loader.outerHTML;
+  function play(node){
+    document.documentElement.style.overflow="hidden";
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      node.classList.add("playing");
+      document.documentElement.classList.add("sigPlaying");
+      try{ document.dispatchEvent(new CustomEvent("karthik-sig-start")); }catch(e){}
+      setTimeout(function(){
+        document.documentElement.style.overflow="";
+        setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },550);
+      },3650);
+    }); });
+  }
+  if(document.documentElement.classList.contains("sigSeen")){
+    if(loader.parentNode) loader.parentNode.removeChild(loader);
+  }else{
+    document.documentElement.style.overflow="hidden";
+    var started=false;
+    function start(){ if(started) return; started=true; play(loader); }
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start);
+    else start();
+    setTimeout(start,8000);
+  }
+  function bindReplay(){
+    var replay=document.getElementById("replayBtn");
+    if(!replay || !loaderHTML) return;
+    replay.addEventListener("click",function(){
+      if(document.getElementById("loader")) return;
+      window.scrollTo({top:0,behavior:"instant"});
+      var holder=document.createElement("div");
+      holder.innerHTML=loaderHTML;
+      var fresh=holder.firstElementChild;
+      fresh.classList.add("replaying");
+      fresh.classList.remove("playing");
+      document.body.appendChild(fresh);
+      play(fresh);
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bindReplay);
+  else bindReplay();
+})();
+</script>
 <canvas id="bgCanvas" aria-hidden="true"></canvas>
 <div id="bgVignette" aria-hidden="true"></div>
 <button id="musicBtn" type="button" aria-label="Play background music" aria-pressed="false" title="Background music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
@@ -1077,8 +1179,13 @@ document.querySelectorAll('.projStep').forEach(function(el){pio.observe(el)});
   ];
   var latin={en:1,pt:1,fr:1,es:1,it:1,de:1}, i=0;
   /* Start once the signature has lifted, so Kannada gets its full two
-     seconds in front of the visitor instead of behind the loader. */
-  setTimeout(function(){ setInterval(function(){
+     seconds in front of the visitor instead of behind the loader. The
+     sign no longer starts on page load — it waits until the document
+     has parsed — so count from its start signal, not from here. */
+  var begun=false;
+  function begin(delay){
+    if(begun) return; begun=true;
+    setTimeout(function(){ setInterval(function(){
     el.classList.add("out");
     setTimeout(function(){
       i=(i+1)%words.length;
@@ -1087,7 +1194,13 @@ document.querySelectorAll('.projStep').forEach(function(el){pio.observe(el)});
       el.classList.toggle("latin",!!latin[words[i][1]]);
       el.classList.remove("out");
     },380);
-  },2000); }, document.documentElement.classList.contains("sigSeen") ? 0 : 3750);
+  },2000); }, delay);
+  }
+  if(document.documentElement.classList.contains("sigSeen")) begin(0);
+  else{
+    document.addEventListener("karthik-sig-start",function(){ begin(3750); });
+    setTimeout(function(){ begin(0); },12000);
+  }
 })();
 
 // The character galaxy. A 3D spiral the camera sits inside, so characters
@@ -1416,44 +1529,11 @@ document.querySelectorAll('.projStep').forEach(function(el){pio.observe(el)});
   });
 })();
 
-/* The signature, and the nav bar that gains its background once you leave
-   the hero. The loader's own fade is CSS, so the page still opens even if
-   this script never runs. A visitor who has already seen the sign this
-   session never meets it at all — the head script hid it before the first
-   paint, and here we just take it out of the page. The footer's replay
-   button still puts a fresh copy back in, marked .replaying so that rule
-   doesn't hide it, which restarts every stroke of the sign. */
+/* The nav bar gains its background once you leave the hero. (The
+   signature itself is run by the small script under the loader, so it
+   starts from the first letter even if something down here fails.) */
 (function(){
   "use strict";
-  var loader=document.getElementById("loader");
-  var loaderHTML = loader ? loader.outerHTML : "";
-  function runSignature(node){
-    document.documentElement.style.overflow="hidden";
-    setTimeout(function(){
-      document.documentElement.style.overflow="";
-      setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },550);
-    },3650);
-  }
-  if(loader && document.documentElement.classList.contains("sigSeen")){
-    if(loader.parentNode) loader.parentNode.removeChild(loader);
-  } else if(loader){
-    runSignature(loader);
-  }
-
-  var replay=document.getElementById("replayBtn");
-  if(replay && loaderHTML){
-    replay.addEventListener("click",function(){
-      if(document.getElementById("loader")) return;
-      window.scrollTo({top:0,behavior:"instant"});
-      var holder=document.createElement("div");
-      holder.innerHTML=loaderHTML;
-      var fresh=holder.firstElementChild;
-      fresh.classList.add("replaying");
-      document.body.appendChild(fresh);
-      runSignature(fresh);
-    });
-  }
-
   function onScroll(){ document.body.classList.toggle("scrolled", window.scrollY>40); }
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
